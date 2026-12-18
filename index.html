@@ -703,8 +703,43 @@ const tskSave=code=>{try{const h=JSON.parse(localStorage.getItem('tsk-hub')||'{}
 const tskLink=c=>{if(!c.s)return'';const code=tskCode(c);tskSave(code);return `<section class="card"><h3>${_('ของเล่นและ Worksheet ที่เข้ากับนิสัยน้อง|Toys and worksheets that suit your child')}</h3><p class="small">${_('คัดลอกรหัสนี้ไปวางในแอป Tiny Step Kids รหัสนี้ไม่มีชื่อน้อง|Copy this code into the Tiny Step Kids app. It has no name in it.')}</p><input type="text" readonly value="${code}" style="width:100%;font:700 16px monospace;padding:10px;border-radius:12px;border:1px solid #cfd8dc" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value)" aria-label="${_('รหัสผล|Result code')}">${TSK_APP?`<p><a class="abtn" href="${TSK_APP}#innr=${code}" target="_blank" rel="noopener">${_('เปิดแอป Tiny Step Kids|Open the Tiny Step Kids app')}</a></p>`:''}</section>`};
 const KID_GENDER=true,MON12=['ม.ค.|Jan','ก.พ.|Feb','มี.ค.|Mar','เม.ย.|Apr','พ.ค.|May','มิ.ย.|Jun','ก.ค.|Jul','ส.ค.|Aug','ก.ย.|Sep','ต.ค.|Oct','พ.ย.|Nov','ธ.ค.|Dec'];
 const kidMonths=c=>{if(!c||!c.by)return null;const d=new Date(),m=d.getFullYear()*12+d.getMonth()-(c.by*12+(c.bm==null?6:c.bm));return m<0?null:m};
-const tskRecSlot=c=>c.s&&!'ef'.includes(c.band)?`<section class="card" id="tskrecs" data-id="${c.id}"></section>`:'';
-const tskRecMount=()=>{const el=$('#tskrecs');if(!el||!window.TSK_RECS)return;const c=mem(el.dataset.id);if(!c||!c.s)return;let sk=null;try{const h=JSON.parse(localStorage.getItem('tsk-hub')||'{}'),d=h.dev||{},v=Object.values(d).sort((a,b)=>b.at-a.at)[0];if(v&&v.code){const p=v.code.split('.')[2].split('-');sk={};['FM','EF','LG','LN','CR','SE'].forEach((k,i)=>{if(p[i]&&p[i]!=='x')sk[k]=+p[i]})}}catch(e){}const am=kidMonths(c);TSK_RECS.mount(el,{lang:D.lang==='en'?'en':'th',temper:c.s,skills:sk,ageY:am!=null?am/12:{a:1,b:4,c:7.5,d:11}[c.band],kid:{bm:c.bm,by:c.by,g:c.g},onKid:k=>{c.bm=k.bm===''?undefined:+k.bm;c.by=k.by===''?undefined:+k.by;c.g=k.g||undefined;save()}})};
+/* family talk tips: parent INNR16 type x child temperament, and parent x parent (rules, no AI needed) */
+var TALK=(function(){
+function L4(t){t=String(t||'').toUpperCase();return /^[EI][SN][TF][JP]$/.test(t)?t:''}
+function kidTips(pt,k,kn){pt=L4(pt);if(!pt)return [];var E=pt[0]==='E',N=pt[1]==='N',Tt=pt[2]==='T',J=pt[3]==='J',o=[],v=function(x){return k&&k[x]!=null?k[x]:50};kn=kn||'ลูก';
+ if(k){
+  if(E&&v('soc')<45)o.push(kn+'เป็นคนคิดก่อนพูด ถามทีละคำถามแล้วรอ 5 วินาที อย่ารีบตอบแทน');
+  if(!E&&v('soc')>=60)o.push(kn+'ชอบเล่าและชอบคุย ให้เวลาฟังวันละ 10 นาที ฟังอย่างเดียวก็พอ ไม่ต้องสอน');
+  if(Tt&&v('emo')>=60)o.push('ตอน'+kn+'อารมณ์แรง รับความรู้สึกก่อน เช่น "หนูโกรธที่ต้องเลิกเล่นใช่ไหม" แล้วค่อยบอกเหตุผล');
+  if(!Tt&&v('emo')>=60)o.push('ตอน'+kn+'ร้องไห้หรือโกรธ ใจเย็นให้ดูเป็นตัวอย่าง รับฟังได้ แต่กฎยังเหมือนเดิม');
+  if(J&&v('ada')<45)o.push(kn+'ปรับตัวช้า บอกล่วงหน้า 5 นาทีก่อนเปลี่ยนกิจกรรม และใช้ตารางภาพประจำวัน');
+  if(!J&&v('ada')<45)o.push(kn+'ต้องการความแน่นอน ทำกิจวัตรเวลาเดิมทุกวัน แม้ตัวเราจะชอบยืดหยุ่น');
+  if(J&&v('ada')>=65)o.push(kn+'ปรับตัวเก่ง ให้เลือกเองบ้าง เช่น เลือกเสื้อหรือเลือกเกม ไม่ต้องคุมทุกขั้น');
+  if(v('per')<45)o.push(N?'สั่งทีละข้อ ชัดๆ เป็นรูปธรรม เช่น "เก็บบล็อกใส่กล่องแดง" แทน "เก็บห้องให้เรียบร้อย"':'แบ่งงานเป็นขั้นสั้นๆ แล้วชมความพยายาม ไม่ใช่แค่ผลงาน');
+  if(v('act')>=65)o.push('ให้'+kn+'ได้ขยับตัวก่อนนั่งทำ Worksheet หรือฟังนิทาน');
+  if(E&&v('sen')>=65)o.push(kn+'ไวต่อเสียงและสิ่งรอบตัว พูดเสียงเบาลง และคุยเรื่องสำคัญในที่เงียบ');
+ }
+ o.push(Tt?'ชมให้ชัดว่า'+kn+'ทำอะไรดี เช่น "หนูรอคิวได้เก่งมาก" มากกว่าชี้จุดที่ต้องแก้':'ตั้งกฎบ้านสั้นๆ ไม่กี่ข้อ แล้วทำให้เหมือนเดิมทุกวัน ใจดีและหนักแน่นไปพร้อมกัน');
+ if(o.length<3)o.push(E?'ชวน'+kn+'ทำกิจกรรมใหม่ๆ ด้วยกัน แต่เว้นช่วงเงียบให้พักด้วย':'ใช้จุดแข็งของคุณ คือเวลาสงบๆ อ่านนิทานหรือต่อบล็อกด้วยกันแบบไม่เร่ง');
+ return o.slice(0,3)}
+function pairTips(a,b,an,bn){a=L4(a);b=L4(b);if(!a||!b)return [];an=an||'คนแรก';bn=bn||'อีกคน';var o=[],who=function(i,ch){return a[i]===ch?an:bn};
+ if(a[0]!==b[0])o.push(who(0,'E')+' (ชอบคิดออกเสียง) ให้เวลา'+who(0,'I')+'คิดก่อนตอบ เรื่องสำคัญคุยตอนลูกหลับ ไม่ต้องตัดสินใจทันที');
+ if(a[1]!==b[1])o.push(who(1,'N')+'เล่าภาพรวมและเป้าหมาย '+who(1,'S')+'ช่วยลงรายละเอียดว่าทำอะไรวันไหน แบ่งบทบาทให้ชัด');
+ if(a[2]!==b[2])o.push(who(2,'T')+'รับความรู้สึกของ'+who(2,'F')+'ก่อนเสนอทางแก้ ส่วน'+who(2,'F')+'บอกสิ่งที่ต้องการตรงๆ ไม่ต้องให้อีกฝ่ายเดา');
+ if(a[3]!==b[3])o.push('ตกลงกฎบ้าน 3 ข้อร่วมกัน เช่น เวลานอน เวลาจอ ขนม '+who(3,'J')+'ดูแลตาราง '+who(3,'P')+'ดูแลเวลาเล่นอิสระ');
+ if(a[2]===b[2])o.push(a[2]==='T'?'ทั้งคู่ใช้เหตุผลเก่ง อย่าลืมชมลูกและชมกันเองให้ได้ยิน':'ทั้งคู่ใจดี ตกลงกันให้ชัดว่าใครเป็นคนพูดเรื่องกฎ จะได้ไม่ใจอ่อนทั้งคู่');
+ if(a[3]===b[3])o.push(a[3]==='J'?'ทั้งคู่ชอบวางแผน เผื่อเวลาเล่นอิสระให้ลูกบ้าง':'ทั้งคู่ยืดหยุ่น ตั้งกิจวัตรหลัก 2-3 อย่างให้ลูกทำเหมือนเดิมทุกวัน');
+ o=o.slice(0,3);o.push('ถ้าเห็นไม่ตรงกัน คุยกันลับหลังลูก ต่อหน้าลูกพูดเป็นทีมเดียวกัน');
+ return o}
+return {kid:kidTips,pair:pairTips,type:L4}})();
+const tskTalk=c=>{if(!c||!c.s)return'';const me=D.adult&&typeOf(D.adult),pt=D.pair&&typeOf(D.pair),li=x=>`<li>${esc(x)}</li>`;
+ if(!me)return`<section class="card"><h3>💬 ${_('คุยกับน้องยังไงดี ตาม type ของคุณ|How to talk with your child, by your type')}</h3><p class="small">${_('ทำแบบทดสอบ INNR16 ของคุณก่อน แล้วกลับมาที่หน้านี้ จะได้วิธีคุยกับน้องที่เข้ากับ type ของคุณ|Take your own INNR16 test first, then come back for tips that fit your type.')}</p>${b('m-me','ทำแบบทดสอบของฉัน|Take my test','go')}</section>`;
+ let h=`<section class="card"><h3>💬 ${_('คุยกับ|Talking with')} ${esc(c.name)} ${_('ตาม type ของคุณ|by your type')} (${me})</h3><ul>${TALK.kid(me,c.s,c.name).map(li).join('')}</ul>`;
+ if(pt)h+=`<h3 style="margin-top:12px">💞 ${_('คุณกับอีกคน|You and your partner')} (${me} × ${pt})</h3><ul>${TALK.pair(me,pt,_('คุณ|You'),_('อีกคน|your partner')).map(li).join('')}</ul>`;
+ else h+=`<p class="small">${_('อยากรู้วิธีคุยกันระหว่างพ่อกับแม่ด้วย ให้อีกคนทำโหมด "ฉันกับอีกคน"|For tips between the two parents, have your partner take "Me and someone".')}</p>`;
+ return h+`<p class="small">${_('คำแนะนำมาจากกฎในระบบ ใช้เป็นแนวทาง ไม่ใช่การวินิจฉัย|Rule-based tips, a guide only, not a diagnosis.')}</p></section>`};
+const tskRecSlot=c=>c.s?`<section class="card" id="tskrecs" data-id="${c.id}"></section>`:'';
+const tskRecMount=()=>{const el=$('#tskrecs');if(!el||!window.TSK_RECS)return;const c=mem(el.dataset.id);if(!c||!c.s)return;let sk=null;try{const h=JSON.parse(localStorage.getItem('tsk-hub')||'{}'),d=h.dev||{},v=Object.values(d).sort((a,b)=>b.at-a.at)[0];if(v&&v.code){const p=v.code.split('.')[2].split('-');sk={};['FM','EF','LG','LN','CR','SE'].forEach((k,i)=>{if(p[i]&&p[i]!=='x')sk[k]=+p[i]})}}catch(e){}const am=kidMonths(c);TSK_RECS.mount(el,{lang:D.lang==='en'?'en':'th',temper:c.s,skills:sk,ageY:am!=null?am/12:{a:1,b:4,c:7.5,d:11,e:14,f:16}[c.band],kid:{bm:c.bm,by:c.by,g:c.g},onKid:k=>{c.bm=k.bm===''?undefined:+k.bm;c.by=k.by===''?undefined:+k.by;c.g=k.g||undefined;save()}})};
 window.tskRecMount=tskRecMount;
 const tskBox=id=>`<section class="tsk"><img src="${LOGO}" alt="Tiny Step Kids" width="84" height="84"><div><h3>${_('มีเรื่องลูกอยากปรึกษาไหม?|Want to talk about your child?')}</h3><p style="margin:2px 0 10px">${_('แชร์ผลให้ทีม Tiny Step Kids ช่วยดู แล้วคุยกันต่อทางแชต|Share the result with the Tiny Step Kids team and carry on in chat.')}</p></div>${b('ask','ปรึกษา Tiny Step Kids|Talk to Tiny Step Kids','go wide',`data-id="${id}"`)}${b('full','เซฟฉบับเต็ม (รูป / PDF)|Save full report (image / PDF)','wide',`data-kind="kid" data-id="${id}"`)}</section>`;
 const tskPage=(h,x)=>`<section class="band tskp"><div class="in"><div class="tskh"><img src="${LOGO}" alt="Tiny Step Kids" width="72" height="72"><h1>${h}</h1></div>${x}</div></section>`;
@@ -772,7 +807,7 @@ kidr(c,ad){const K=kinfo(c),an=aniOf(c.s),S=kidSum(c,c.name),P=ad.filter(p=>p.s)
  ${sect('เข้ากับพ่อแม่ไหม|Parent and child fit',`${gaps.map(x=>`<p>${_(GAP[x.k][x.g>0?0:1]).replaceAll('{p}','<b>'+esc(x.p.name)+'</b>').replaceAll('{c}','<b>'+esc(c.name)+'</b>')}</p>`).join('')||`<p>${P.length?_('จังหวะใกล้กันดี ไม่มีด้านที่ต่างกันมาก|Your rhythms are close, with no big gaps.'):_('เพิ่มพ่อหรือแม่ (36 ข้อ) เพื่อดูว่าตรงไหนที่จังหวะไม่ตรงกัน|Add a parent (36 questions) to see where rhythms differ.')}</p>`}${ad.map(p=>{const lo=p.s?Object.keys(PAR).sort((x,y)=>p.s[x]-p.s[y])[0]:'';return`<p style="margin-top:12px"><b>${esc(p.name)}</b> ${p.s?`${Object.keys(PAR).map(k=>_(PAR[k][0])+' '+p.s[k]).join(' · ')}<br><span class="small">${_('ลองเพิ่ม|Try')}: ${_(PAR[lo][2])}</span>`:b('start',going(p.id)?'ทำต่อ|Continue':'เริ่มตอบ|Start','go',`data-k="${p.id}" data-kid="${c.id}"`)} ${b('rm','ลบ|Remove','link',`data-id="${p.id}"`)}</p>`}).join('')}<p><label for="pn">${_('ชื่อพ่อ แม่ หรือผู้ดูแล|Parent or carer name')}</label><input type="text" id="pn" maxlength="16" autocomplete="off"></p>${b('addpar','เพิ่มและเริ่มตอบ|Add and start','',`data-kid="${c.id}"`)}`,view.par)}</div>
  ${tskBox(c.id)}
  ${tskLink(c)}
- ${tskRecSlot(c)}
+ ${tskTalk(c)}  ${tskRecSlot(c)}
  <div class="sec warn"><h3>${_('ควรพบผู้เชี่ยวชาญเมื่อไร|When to see a professional')}</h3><p>${_('แบบนี้ดูนิสัยพื้นฐาน ไม่ใช่การตรวจพัฒนาการ พบแพทย์หรือนักจิตวิทยาเด็กได้เลยถ้า|This looks at temperament, not development. See a doctor or child psychologist if ')} ${_(SEEK[st<2?0:st-1])}</p>${CONTACT?`<p>${esc(CONTACT)}</p>`:''}</div>
  ${c.band==='f'?`<p class="sec">${_('อายุ 16 ปีขึ้นไป ทำโหมด “ตัวฉัน” เพื่อดูตัวละครได้ด้วย|At 16 and up, they can also try “Me” mode.')}</p>`:''}${b('card','เซฟการ์ดเป็นรูป|Save card as image','go wide',`data-kind="kid" data-id="${c.id}"`)}${b('full','เซฟฉบับเต็ม (รูป / PDF)|Save full report (image / PDF)','wide',`data-kind="kid" data-id="${c.id}"`)}${b('kcopy','คัดลอกสรุปให้ผู้เชี่ยวชาญ|Copy summary for a professional','wide',`data-id="${c.id}"`)}<div class="row">${b('redo','ทำใหม่|Retake','',`data-k="${c.id}"`)}${b('m-kid','ลูกคนอื่น|Other children')}${HOME()}</div>`)},
 team(){const M=D.team,R=M.filter(m=>m.s),ready=R.length>=3&&!view.edit;
